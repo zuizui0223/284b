@@ -3,6 +3,7 @@ import pathlib, requests, hashlib, json, zipfile
 from concurrent.futures import ThreadPoolExecutor
 OUT=pathlib.Path("build/macro-trait-source");OUT.mkdir(parents=True,exist_ok=True)
 SOURCES={
+"itrdb_params.json":("https://www.ncei.noaa.gov/access/paleo-search/study/params.json",None),
 "itrdb_metadata.txt":("https://www.ncei.noaa.gov/pub/data/paleo/treering/ITRDBmetadata12January2022.txt",None),
 "gwdd_binomial.csv":("https://zenodo.org/records/20815517/files/gwddagg_v2.2_binomial.csv?download=1","2ce721e791fca2b5eb17c31f81a59228"),
 "worldclim_bio.zip":("https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_10m_bio.zip",None)}

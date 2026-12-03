@@ -1,7 +1,8 @@
 import requests, pathlib, json, hashlib
 from concurrent.futures import ThreadPoolExecutor
 OUT=pathlib.Path("build/soil-legacy-source");OUT.mkdir(parents=True,exist_ok=True)
-IDS=[29958197,29958161,29958134]
+IDS=[29958161,29958134]
+KEEP={57334760,57334691}
 def one(i):
     root=OUT/str(i);root.mkdir(exist_ok=True)
     m=requests.get(f"https://api.figshare.com/v2/articles/{i}",timeout=(15,45));m.raise_for_status()
@@ -10,11 +11,13 @@ def one(i):
     info=[]
     for f in j["files"]:
         name=pathlib.Path(f["name"]).name;size=f["size"]
-        row={k:f.get(k) for k in ("id","name","size","downloadUrl","computed_md5","supplied_md5")}
-        if size>25_000_000:
+        row={k:f.get(k) for k in ("id","name","size","download_url","computed_md5","supplied_md5")}
+        if f["id"] not in KEEP:
+            row["status"]="not_required_for_biomass_question"
+        elif size>25_000_000:
             row["status"]="skipped_large_file"
         else:
-            r=requests.get(f["downloadUrl"],timeout=(20,90));r.raise_for_status();b=r.content
+            r=requests.get(f["download_url"],timeout=(20,90));r.raise_for_status();b=r.content
             assert len(b)==size and hashlib.md5(b).hexdigest()==f["computed_md5"],name
             (root/name).write_bytes(b);row.update({"status":"acquired","sha256":hashlib.sha256(b).hexdigest()})
         info.append(row)

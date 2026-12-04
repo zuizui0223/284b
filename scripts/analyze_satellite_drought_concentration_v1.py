@@ -158,7 +158,8 @@ def fit(df,block=5,area=False,balanced=True,regional=False):
     d=df.sort_values(['cell','year']).reset_index(drop=True)
     if balanced: w=1/(2*d.groupby(['cell','H']).cell.transform('size').to_numpy(float))
     else: w=1/d.groupby('cell').cell.transform('size').to_numpy(float)
-    if area:w*=np.cos(np.deg2rad(d.lat))
+    if area:w*=np.cos(np.deg2rad(d.lat.to_numpy(float)))
+    require(isinstance(w,np.ndarray) and w.ndim==1 and np.isfinite(w).all() and (w>0).all(),'invalid row weights')
     yr=pd.get_dummies(d.year,dtype=float,drop_first=True).to_numpy()
     X=np.column_stack([d[FEATURES].to_numpy(float),yr]); Y=d[OUTCOMES].to_numpy(float)
     # Within-cell weighted projection; bootstrap weights constant within cells.

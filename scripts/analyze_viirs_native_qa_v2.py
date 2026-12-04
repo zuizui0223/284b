@@ -29,7 +29,14 @@ def flags(d):
     return out
 def main():
     p=argparse.ArgumentParser();p.add_argument('--target',type=pathlib.Path,required=True);p.add_argument('--input',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
-    target=cells(a.target);grid=sample_grid(target);th=hashlib.sha256(a.target.read_bytes()).hexdigest()
+    target=cells(a.target)
+    # pandas treats the literal North American sector label NA as missing by default.
+    # Reconstruct sector from the frozen longitude boundaries, independently of CSV parsing.
+    sector=np.select([target.lon< -30,target.lon<60],['NA','WE'],default='EA')
+    require(np.all(target.sector.isna()|(target.sector==sector)),'stored sector disagrees with frozen longitude rule')
+    target['sector']=sector
+    require(target.sector.value_counts().to_dict()=={'EA':72,'NA':56,'WE':54},'fixed sector counts')
+    grid=sample_grid(target);th=hashlib.sha256(a.target.read_bytes()).hexdigest()
     parts=[];receipts=[]
     for year in (2014,2015):
         folder=a.input/f'viirs-{year}';r=json.loads((folder/'receipt.json').read_text());f=folder/'samples.csv'

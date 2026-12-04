@@ -126,8 +126,8 @@ def events(summer,z,q,good,forest,stable):
         s=summer[:,i,j]; zz=z[:,:,i,j]
         ext=s<=q[i,j]
         finite=np.isfinite(s)
-        # Quiet reference is available in every NDVI year, with four nonextreme summers.
-        quiet_y=[t for t in range(1982,2016) if finite[t-1943:t-1939].all() and not ext[t-1943:t-1939].any()]
+        # Entire four-year quiet-reference window must lie inside observed NDVI period.
+        quiet_y=[t for t in range(1985,2016) if finite[t-1943:t-1939].all() and not ext[t-1943:t-1939].any()]
         if len(quiet_y)<10: continue
         ev=[]
         for t in range(1985,2014):
@@ -220,6 +220,10 @@ def main():
     (a.out/'climate_preflight.json').write_text(json.dumps(pre,indent=2)+'\n')
     # Independent prior eligibility receipt provides a pre-outcome reproduction checkpoint.
     require((len(rows),rows.cell.nunique(),len(rich),rich.cell.nunique(),pre['forest_valid_grid'],pre['forest_rich_grid'],pre['forest_stable_grid'])==(1493,504,113,39,1316,126,105),'prior eligibility not reproduced; stop before fitting')
+    require(pre['all']['blocks']==301 and pre['forest_rich']['blocks']==31 and (pre['stable_forest']['cells'],pre['stable_forest']['events'])==(33,91),'additional prior support differs')
+    regions=[count(rich[rich.lon< -30]),count(rich[(rich.lon>= -30)&(rich.lon<60)]),count(rich[rich.lon>=60])]
+    print('FOREST_REGIONAL_PREFLIGHT',json.dumps(regions),flush=True)
+    require([(p['cells'],p['events'],p['blocks']) for p in regions]==[(21,57,17),(7,23,5),(11,33,9)],'prior regional support differs')
     require(np.array_equal(np.load(a.panel)['years'],np.arange(1982,2016)),'wrong NDVI years')
     panels={}; cohorts={}
     with np.load(a.panel,allow_pickle=False) as f:

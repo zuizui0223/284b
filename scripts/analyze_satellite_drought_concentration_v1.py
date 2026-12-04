@@ -89,7 +89,7 @@ def forests(outer,tmp):
                     require(len(m)==1,'forest axis '+str(options)+' '+str(list(ds.coords)))
                     return m[0]
                 la=axis({'latitude','lat'});lo=axis({'longitude','lon'})
-                candidates=[k for k,a in ds.data_vars.items() if la in a.dims and lo in a.dims and all(a.sizes[d]==1 for d in a.dims if d not in (la,lo))]
+                candidates=[k for k,a in ds.data_vars.items() if k=='forestcoverfraction' and la in a.dims and lo in a.dims and all(a.sizes[d]==1 for d in a.dims if d not in (la,lo))]
                 require(len(candidates)==1,'ambiguous annual forest variable '+str(candidates))
                 a=ds[candidates[0]]
                 units=str(a.attrs.get('units','')).strip().lower()

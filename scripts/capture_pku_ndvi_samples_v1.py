@@ -59,10 +59,12 @@ def main():
                     def subsample(a):return a[np.ix_(rows,cols)].reshape(18,6,144,6).transpose(0,2,1,3).reshape(18,144,36)
                     q=subsample(ar);qc=subsample(ds.read(2,window=Window(0,180,4320,540),masked=False))
                     if not np.all((q<=1000)|(q==65535)):raise ValueError("unexpected NDVI codes")
-                    if not np.all(np.isin(qc,[0,1,2,65535])):raise ValueError(("unexpected QC codes",np.unique(qc).tolist()))
+                    if not np.all(np.isin(qc,[0,1,2,3,65535])):raise ValueError(("unexpected QC codes",np.unique(qc).tolist()))
+                    # QC=3 is present in published archives but not documented for AVHRR-only.
+                    # Retain it as unqualified; do not assign a biological value or impute.
                     ok=(q<=1000)&(qc<=2)
                     total+=np.where(ok,q,0).astype(np.uint16);valid&=ok;valid_le1&=ok&(qc<=1);valid_q0&=ok&(qc==0)
-                    rec={"date":date,"member":selected[date],"sha256":sha,"valid_sample_pixels":int(ok.sum()),"qc_counts_among_valid":{str(k):int((ok&(qc==k)).sum()) for k in [0,1,2]},"nodata":str(ds.nodata),"crs":str(ds.crs),"transform":list(ds.transform),"shape":[ds.height,ds.width,ds.count]}
+                    rec={"date":date,"member":selected[date],"sha256":sha,"valid_sample_pixels":int(ok.sum()),"qc_counts_among_valid":{str(k):int((ok&(qc==k)).sum()) for k in [0,1,2]},"qc_counts_all_samples":{str(k):int((qc==k).sum()) for k in [0,1,2,3,65535]},"undocumented_qc3_numeric_ndvi_count":int(((qc==3)&(q<=1000)).sum()),"nodata":str(ds.nodata),"crs":str(ds.crs),"transform":list(ds.transform),"shape":[ds.height,ds.width,ds.count]}
                     records.append(rec)
             out_le1.append(np.where(valid_le1,total,65535).astype(np.uint16));out_q0.append(np.where(valid_q0,total,65535).astype(np.uint16))
             total[~valid]=65535

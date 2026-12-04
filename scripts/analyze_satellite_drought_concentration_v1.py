@@ -68,27 +68,47 @@ def climate(path):
 def forests(outer,tmp):
     zpath=unzip_member(outer,'forest_cover.zip',tmp/'forest.zip')
     require(digest(zpath,'md5')==FOREST_MD5,'forest MD5 mismatch')
+    import re
+    lats=(LAT[:,None]+np.array([1,.5,0,-.5,-1])[None,:]).ravel()
+    lons=(LON[:,None]+np.array([-1,-.5,0,.5,1])[None,:]).ravel()
     with zipfile.ZipFile(zpath) as z:
-        names=[i for i in z.infolist() if i.filename.endswith('.nc') and not pathlib.PurePosixPath(i.filename).name.startswith('._')]
-        require(len(names)==1,'forest netcdf count'); path=tmp/'forest.nc';path.write_bytes(z.read(names[0]))
-    with xr.open_dataset(path,decode_times=True) as ds:
-        t,la,lo=axes(ds)
-        candidates=[k for k,v in ds.data_vars.items() if set(v.dims)=={t,la,lo}]
-        require(len(candidates)==1,'ambiguous forest variable '+str(candidates))
-        a=ds[candidates[0]]
-        # Source quantity must be explicitly a fraction or percent; never infer units from outcomes.
-        units=str(a.attrs.get('units','')).strip().lower()
-        if units in {'%','percent','percentage','0-100','0 - 100'}: factor=1.
-        elif units in {'1','fraction','unitless','dimensionless','0-1','0 - 1'}: factor=100.
-        else: raise ValueError('unrecognized forest units '+repr(units)+' '+str(a.attrs))
-        lats=(LAT[:,None]+np.array([1,.5,0,-.5,-1])[None,:]).ravel()
-        lons=(LON[:,None]+np.array([-1,-.5,0,.5,1])[None,:]).ravel()
-        a=ordered(a,t,la,lo,lats,lons)
-        try: yy=np.asarray(a[t].dt.year)
-        except (AttributeError,TypeError): yy=np.asarray(a[t])
-        require(np.array_equal(yy,np.arange(2000,2022)),'forest years mismatch '+str(yy))
-        v=np.asarray(a,float)*factor
-        print('FOREST_SCHEMA',json.dumps({'variable':candidates[0],'units':units,'shape':list(v.shape)}),flush=True)
+        names={}
+        for member in z.infolist():
+            name=pathlib.PurePosixPath(member.filename).name
+            if not name.endswith('.nc') or name.startswith('._'):continue
+            match=re.fullmatch(r'MODIS-TERRA_C6\.1__MOD44B__ForestCoverFraction__LPDAAC__GLOBAL__0\.5degree__UHAM-ICDC__(20\d{2})03(?:05|06)__fv0\.01\.nc',name)
+            require(match is not None,'unrecognized forest annual file '+name)
+            year=int(match.group(1));require(year not in names,'duplicate forest year');names[year]=member
+        require(sorted(names)==list(range(2000,2022)),'forest annual archive coverage')
+        annual=[]; schemas=[]
+        for year,member in sorted(names.items()):
+            path=tmp/'forest.nc';path.write_bytes(z.read(member))
+            with xr.open_dataset(path,decode_times=True) as ds:
+                def axis(options):
+                    m=[k for k in ds.coords if k.lower() in options and ds[k].ndim==1]
+                    require(len(m)==1,'forest axis '+str(options)+' '+str(list(ds.coords)))
+                    return m[0]
+                la=axis({'latitude','lat'});lo=axis({'longitude','lon'})
+                candidates=[k for k,a in ds.data_vars.items() if la in a.dims and lo in a.dims and all(a.sizes[d]==1 for d in a.dims if d not in (la,lo))]
+                require(len(candidates)==1,'ambiguous annual forest variable '+str(candidates))
+                a=ds[candidates[0]]
+                units=str(a.attrs.get('units','')).strip().lower()
+                if units in {'%','percent','percentage','0-100','0 - 100'}:factor=1.
+                elif units in {'1','fraction','unitless','dimensionless','0-1','0 - 1'}:factor=100.
+                else:raise ValueError('unrecognized forest units '+repr(units)+' '+str(a.attrs))
+                for d in list(a.dims):
+                    if d in (la,lo):continue
+                    if d.lower() in ('time','year','years') and d in a.coords:
+                        try:yy=int(a[d].dt.year.item())
+                        except (AttributeError,TypeError):yy=int(a[d].item())
+                        require(yy==year,'annual forest filename/time mismatch')
+                    a=a.isel({d:0},drop=True)
+                a=a.transpose(la,lo)
+                a=a.isel({la:exact_idx(np.asarray(a[la]),lats),lo:exact_idx((np.asarray(a[lo])+180)%360-180,lons)})
+                annual.append(np.asarray(a,float)*factor)
+                schemas.append({'year':year,'variable':candidates[0],'units':units,'shape':list(a.shape)})
+        v=np.stack(annual)
+    print('FOREST_SCHEMA',json.dumps(schemas),flush=True)
     v=np.where((v>=0)&(v<=100),v,np.nan).reshape(22,18,5,144,5).transpose(0,1,3,2,4)
     w=np.cos(np.deg2rad(lats.reshape(18,5)))[None,:,None,:,None]
     def mean(mask):

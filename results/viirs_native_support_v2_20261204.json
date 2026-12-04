@@ -1,13 +1,15 @@
 {
-  "run_id": 47304822752,
-  "job_id": 144945049740,
-  "artifact_id": 15825208368,
-  "head_sha": "563eacd660523350d4132680708c20e4bc6b3ea7",
+  "run_id": 47304991687,
+  "job_id": 144945609498,
+  "artifact_id": 15824609068,
+  "head_sha": "2dc1aff212e9e11024fe7faf457714aaf26a6ee0",
   "raw_artifacts": [
     15825013030,
     15824673263
   ],
-  "reporting_note": "North America label NA was parsed as missing in sector summary only; longitude-based reporting correction 2dc1aff212e9e11024fe7faf457714aaf26a6ee0. Primary forest contrast and dummy-coded model unaffected.",
+  "previous_native_run": 47304822752,
+  "reporting_note": "North America sector label NA restored using frozen longitude boundaries; all primary, sensitivity, model, forest and daily summaries agree to floating-point tolerance 1e-12.",
+  "max_numeric_difference": 1.6653345369377348e-16,
   "schema": "284b.viirs_native_support.v2",
   "target_sha256": "41a9c333667d168a1c3cc95c6387e70c72918824d1d0866e4f31e002c60fa2e9",
   "planned_samples": 52416,
@@ -112,6 +114,30 @@
         "cloud_disagreement_fraction": 0.1390205894943873
       }
     },
+    "NA": {
+      "cells": 56,
+      "eligible": 56,
+      "pass_secondary": 0,
+      "means": {
+        "clear_fraction": 0.28240829445011556,
+        "clear_coastal_fraction": 0.2813104352264458,
+        "strict_fraction": 0.27906913060818983,
+        "absolute_clear": 0.2643849206349206,
+        "absolute_strict": 0.2615947420634921,
+        "absolute_qa_valid": 1,
+        "absolute_land": 0.9368799603174603,
+        "absolute_coastal": 0.04544890873015873,
+        "absolute_water": 0.017671130952380956,
+        "absolute_unknown_class": 0,
+        "absolute_numeric": 0.9361979166666666,
+        "cloud_state_cloudy_fraction": 0.5133201726653407,
+        "cloud_flag_fraction": 0.66441658654362,
+        "shadow_fraction": 0.15435659321447665,
+        "snow_fraction": 0.00803232632922239,
+        "cirrus_fraction": 0.3550763770719073,
+        "cloud_disagreement_fraction": 0.1510964138782794
+      }
+    },
     "WE": {
       "cells": 54,
       "eligible": 54,
@@ -145,8 +171,8 @@
     "sparse_blocks": 51,
     "status": "estimated",
     "estimate": -0.19682749525859194,
-    "lo": -0.25226592699934536,
-    "hi": -0.13603686273905044,
+    "lo": -0.2522659269993454,
+    "hi": -0.13603686273905047,
     "rich_mean": 0.22139748109325658,
     "sparse_mean": 0.4182249763518485
   },
@@ -158,8 +184,8 @@
     "sparse_blocks": 51,
     "status": "estimated",
     "estimate": -0.1924556789401909,
-    "lo": -0.24545258231330702,
-    "hi": -0.13362816586980922,
+    "lo": -0.24545258231330708,
+    "hi": -0.1336281658698092,
     "rich_mean": 0.20761494252873564,
     "sparse_mean": 0.4000706214689265
   },
@@ -171,8 +197,8 @@
     "sparse_blocks": 31,
     "status": "estimated",
     "estimate": -0.19682749525859194,
-    "lo": -0.26078000583768296,
-    "hi": -0.12672774851602656,
+    "lo": -0.26078000583768307,
+    "hi": -0.1267277485160266,
     "rich_mean": 0.22139748109325658,
     "sparse_mean": 0.4182249763518485
   },
@@ -373,38 +399,38 @@
     "slopes": {
       "intercept": {
         "estimate": 0.3274313728603875,
-        "lo": 0.31056149455396515,
-        "hi": 0.34483768633758355
+        "lo": 0.31056149455396503,
+        "hi": 0.3448376863375834
       },
       "lat": {
-        "estimate": 0.008570470250588186,
-        "lo": -0.02159717531901962,
-        "hi": 0.03482615723466042
+        "estimate": 0.008570470250588345,
+        "lo": -0.021597175319019737,
+        "hi": 0.03482615723466027
       },
       "summer_mean": {
-        "estimate": -0.022259280488188093,
-        "lo": -0.05956308780258464,
-        "hi": 0.009761318653456563
+        "estimate": -0.022259280488188003,
+        "lo": -0.0595630878025846,
+        "hi": 0.009761318653456611
       },
       "summer_cv": {
         "estimate": 0.0925854015833826,
-        "lo": 0.06153719704782178,
-        "hi": 0.11873238508697435
+        "lo": 0.061537197047821623,
+        "hi": 0.11873238508697434
       },
       "forest": {
-        "estimate": -0.019997023956013677,
-        "lo": -0.03857672337787616,
-        "hi": -0.0009254245467859921
+        "estimate": -0.019997023956013642,
+        "lo": -0.03857672337787625,
+        "hi": -0.0009254245467860244
       },
       "sector_WE": {
-        "estimate": -0.01042053774230236,
-        "lo": -0.031853570706634464,
-        "hi": 0.014516323889399526
+        "estimate": -0.010420537742302362,
+        "lo": -0.03185357070663442,
+        "hi": 0.01451632388939936
       },
       "sector_EA": {
-        "estimate": 0.035756754676076224,
-        "lo": 0.012721740950505645,
-        "hi": 0.0637912078155854
+        "estimate": 0.03575675467607623,
+        "lo": 0.012721740950505564,
+        "hi": 0.06379120781558544
       }
     },
     "oof_mse": 0.012072201145699304,
